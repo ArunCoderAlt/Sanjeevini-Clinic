@@ -3,6 +3,7 @@ import { getDoctors, getDoctorBySlug, getDoctorById } from '../services/doctorSe
 import { getServices, getServiceBySlug, getServiceById } from '../services/serviceService';
 import { getTreatments, getTreatmentBySlug, getTreatmentById, getCategories } from '../services/treatmentService';
 import { getGallery } from '../services/galleryService';
+import { normalizeGalleryCategory } from '../utils/helpers';
 import { getReels, getReelById } from '../services/reelService';
 import { getTestimonials } from '../services/testimonialService';
 import { getSwarnaBinduSchedule } from '../services/swarnaBinduService';
@@ -114,10 +115,11 @@ export const useTreatmentCategories = (options = {}) => {
  * -----------------------------------------------------------------------------
  */
 export const useGallery = (category = 'all', options = {}) => {
+  const normalizedCategory = normalizeGalleryCategory(category);
   return useQuery({
-    queryKey: ['gallery', category],
+    queryKey: ['gallery', normalizedCategory],
     queryFn: async () => {
-      const res = await getGallery(category === 'all' ? undefined : category);
+      const res = await getGallery(normalizedCategory === 'all' ? undefined : normalizedCategory);
       return res.data?.data || res.data || [];
     },
     ...options,

@@ -2,27 +2,7 @@ import { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { ImageOff } from 'lucide-react';
 import { useGallery } from '../../hooks/useQueries';
-import { getImageUrl } from '../../utils/helpers';
-
-const isMockImage = (url) => {
-  if (!url || typeof url !== 'string') return true;
-  // Authentic uploads, Supabase CDN, and ImageKit CDN images are never mock images
-  if (
-    url.includes('imagekit.io') ||
-    url.includes('ik.imagekit.io') ||
-    url.startsWith('/uploads/') ||
-    url.includes('supabase.co') ||
-    url.startsWith('data:') ||
-    url.startsWith('blob:')
-  ) {
-    return false;
-  }
-  const lower = url.toLowerCase();
-  return (
-    lower.includes('unsplash.com') ||
-    lower.includes('placeholder')
-  );
-};
+import { mapGalleryItems, normalizeGalleryCategory } from '../../utils/helpers';
 
 // 100% Authentic clinic gallery assets uploaded/provided by user
 const authenticDefaultGallery = [
@@ -42,20 +22,14 @@ const GalleryGrid = ({ activeTab }) => {
   const images = useMemo(() => {
     if (!rawData) return authenticDefaultGallery;
     if (Array.isArray(rawData) && rawData.length === 0) return [];
-    return rawData
-      .filter((item) => (item.image || item.url) && !isMockImage(item.image || item.url))
-      .map((item) => ({
-        id: item._id || item.id,
-        src: getImageUrl(item.image || item.url),
-        category: item.category ? item.category.charAt(0).toUpperCase() + item.category.slice(1) : 'Clinic',
-        alt: item.title || item.description || 'Clinic photo'
-      }));
+    return mapGalleryItems(rawData);
   }, [rawData]);
 
   const loading = isLoading && (!rawData || rawData.length === 0);
 
+  const normalizedActiveTab = normalizeGalleryCategory(activeTab);
   const filteredImages = images.filter(
-    (img) => activeTab === 'All' || img.category.toLowerCase() === activeTab.toLowerCase()
+    (img) => normalizedActiveTab === 'all' || normalizeGalleryCategory(img.category) === normalizedActiveTab
   );
 
   if (loading) {

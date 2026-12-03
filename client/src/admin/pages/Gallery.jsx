@@ -28,6 +28,7 @@ const Gallery = () => {
   const [selectedFile, setSelectedFile] = useState(null);
   const [imageUrlInput, setImageUrlInput] = useState('');
   const [isUploading, setIsUploading] = useState(false);
+  const [uploaderKey, setUploaderKey] = useState(0);
 
   // Edit Modal State
   const [editModalOpen, setEditModalOpen] = useState(false);
@@ -46,7 +47,7 @@ const Gallery = () => {
       setImages(
         data.map((item) => ({
           id: item._id || item.id,
-          url: item.image,
+          url: item.image || item.url || item.imageUrl || '',
           title: item.title || 'Clinic photo',
           category: item.category || 'clinic',
           order: item.order || 0,
@@ -99,6 +100,7 @@ const Gallery = () => {
       setUploadOrder(0);
       setSelectedFile(null);
       setImageUrlInput('');
+      setUploaderKey((prev) => prev + 1);
       fetchGallery();
     } catch (err) {
       toast.dismiss('gallery-upload-toast');
@@ -176,6 +178,7 @@ const Gallery = () => {
 
         <form onSubmit={handleUploadSubmit} className="space-y-4">
           <ImageUploader
+            key={uploaderKey}
             label="Select Photo"
             currentImage={imageUrlInput}
             onImageSelect={(fileOrUrl) => {

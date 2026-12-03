@@ -109,6 +109,57 @@ export const isValidImage = (img) => {
   );
 };
 
+/**
+ * Normalizes gallery category tabs and API values ('All' -> 'all', 'Events' -> 'event').
+ */
+export const normalizeGalleryCategory = (category = '') => {
+  const lower = String(category || '').trim().toLowerCase();
+  if (!lower || lower === 'all') return 'all';
+  return lower === 'events' ? 'event' : lower;
+};
+
+/**
+ * Checks whether a gallery image URL is a placeholder/mock stock image rather than a real upload.
+ */
+export const isMockGalleryImage = (url) => {
+  if (!url || typeof url !== 'string') return true;
+  if (
+    url.includes('imagekit.io') ||
+    url.includes('ik.imagekit.io') ||
+    url.includes('/uploads/') ||
+    url.includes('supabase.co') ||
+    url.startsWith('data:') ||
+    url.startsWith('blob:')
+  ) {
+    return false;
+  }
+  const lower = url.toLowerCase();
+  return lower.includes('unsplash.com') || lower.includes('placeholder');
+};
+
+/**
+ * Maps raw gallery API items into normalized display objects, filtering out invalid/mock entries.
+ */
+export const mapGalleryItems = (items = []) => {
+  if (!Array.isArray(items)) return [];
+  return items.reduce((acc, item) => {
+    const rawUrl = item.image || item.url || item.imageUrl || item.image_url;
+    if (!rawUrl || isMockGalleryImage(rawUrl)) return acc;
+    const src = getImageUrl(rawUrl);
+    if (!src) return acc;
+    const cat = item.category ? String(item.category).trim() : 'clinic';
+    const title = item.title || item.description || 'Clinic photo';
+    acc.push({
+      id: item._id || item.id,
+      src,
+      title,
+      category: cat.charAt(0).toUpperCase() + cat.slice(1).toLowerCase(),
+      alt: title,
+    });
+    return acc;
+  }, []);
+};
+
 export const defaultServiceImages = {
   varmam: '/images/hero/slide-4.png',
   'varmam-therapy': '/images/hero/slide-4.png',

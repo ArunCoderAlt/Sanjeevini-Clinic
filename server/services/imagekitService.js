@@ -200,7 +200,7 @@ const deleteImageByUrl = async (imageUrlOrId) => {
     if (rawUrl.includes('/uploads/')) {
       const filename = path.basename(rawUrl.split('?')[0]);
       if (filename) {
-        const localPath = path.join(__dirname, '../uploads', filename);
+        const localPath = path.join(__dirname, '../public/uploads', filename);
         if (fs.existsSync(localPath)) {
           fs.unlinkSync(localPath);
           logger.info(`🗑️ Deleted local server upload: ${filename}`);
